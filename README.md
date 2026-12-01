@@ -8,6 +8,26 @@ Canonical platform slug registry for the Rello ecosystem. A single source of tru
 npm install "github:rello-platform/slugs"
 ```
 
+## Module format (v0.16.0)
+
+The package is ESM and says so: `"type": "module"` plus an `"exports"` map, so tsx, plain Node and bundlers all load
+`dist/index.js` the same way. Up to v0.15.0 it shipped ESM syntax with neither field, and tsx's loader took the file as
+CommonJS: a named import such as `import { HUB_DOMAINS } from "@rello-platform/slugs"` from a `.mts` file threw
+`does not provide an export named 'HUB_DOMAINS'`, and so did loading api-client v2.49.0+ (which imports it) under tsx.
+
+- `import` resolves `./dist/index.js`; `types` resolves `./dist/index.d.ts`.
+- `require()` resolves the same ESM entry through Node's require of an ES module (Node ≥ 22.12, which every platform
+  service runs). CommonJS consumers exist (Milo-Engine's build, PreQual-Pro, The-Oven's `.cjs` self-check,
+  api-client's `dist/index.cjs`); there is deliberately no separate CJS build.
+- `@rello-platform/slugs/package.json` is exported for tools that read the version.
+- `main` and `types` stay for resolvers that ignore `exports` (TypeScript `moduleResolution: "node"`).
+- The source compiles under `NodeNext`, so a relative import without its `.js` extension is a compile error.
+
+`npm test` ends with `npm run test:consumer` (`scripts/consumer-test.mjs`): it packs the package, installs the tarball
+into a fresh typeless project and loads it through tsx (`.ts`, `.mts`, and an ESM package importing it, api-client's
+shape), plain Node ESM, `require()` from a `.cjs` file, and `tsc` under node16, nodenext (ESM and CommonJS), bundler
+and node10. Every load way must expose exactly the runtime exports `src/index.ts` declares.
+
 ## Usage
 
 ```ts

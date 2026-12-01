@@ -1,9 +1,19 @@
 {
   "name": "@rello-platform/slugs",
-  "version": "0.15.0",
+  "version": "0.16.0",
   "description": "Canonical platform slug registry for the Rello ecosystem — consumer apps + service engines.",
+  "type": "module",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
   "files": [
     "dist",
     "src",
@@ -12,12 +22,14 @@
   ],
   "scripts": {
     "compile": "tsc",
-    "test": "tsc -p tsconfig.test.json --noEmit && vitest run",
+    "test": "tsc -p tsconfig.test.json --noEmit && vitest run && npm run test:consumer",
+    "test:consumer": "node scripts/consumer-test.mjs",
     "prepublishOnly": "npm run compile",
     "hooks": "husky || true; git config core.hooksPath .husky || true"
   },
   "devDependencies": {
     "husky": "^9.1.7",
+    "tsx": "4.21.0",
     "typescript": "^5.4.0",
     "vitest": "^4.1.10"
   },
