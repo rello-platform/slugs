@@ -92,6 +92,8 @@ if (isEngineSlug(value))    { /* value is EngineSlug */ }
 | `CANONICAL_SET` | `ReadonlySet<PlatformSlug>` | 18 | Fast `.has()` check (pre-populated from `PLATFORM_SLUGS`) |
 | `PLATFORM_BRAND` | frozen `as const` object | — | Any visible product name, domain, support address or logo URL (v0.14.0) |
 | `PlatformBrand` | `type` | — | The type of `PLATFORM_BRAND` |
+| `RESERVED_SYSTEM_NAMES` | frozen `readonly string[]` | 67 | Names no tenant may claim as a slug, subdomain or first path segment (v0.19.0) |
+| `isReservedSystemName` | `(value: unknown) => boolean` | — | The claim check: normalises like a slug, refuses the first path segment (v0.19.0) |
 
 ## Home Insight exports (v0.15.0)
 
@@ -162,6 +164,33 @@ const shownName = tenant?.tenantName || PLATFORM_BRAND.name;
 ```
 
 Never type the brand into a visible string; `platform-rules/no-legacy-brand-in-visible-text` (eslint-plugin-platform-rules) refuses it. Internal names stay "Rello": the `rello` slug in `APP_SLUGS`, the `@rello-platform` scope, `RELLO_*` env vars, `X-Rello-*` headers, DB names, logs and internal hosts.
+
+## Reserved system names (`RESERVED_SYSTEM_NAMES`, v0.19.0)
+
+Names the platform keeps for itself, so no tenant, team or user can claim `/help`, `admin`, `api` and the like. Kelly, 2026-12-09: *"we should reserve those big names for the system like /help, etc., and not allow another to reserve those names."* Every app's slug, subdomain and page-path check imports this one list; none keeps its own copy.
+
+The list is a base set (help, help-center, docs, api, admin, auth, login, signup, account, billing, settings, www, mail, blog, privacy, terms, pricing, status, unsubscribe, system, null, undefined, rallyroo, rello and others; see `src/index.ts`) plus every value of `PLATFORM_SLUGS`, computed from that export. A new app or engine is reserved by the same edit that adds it. The list is deduplicated, sorted, lower case and frozen.
+
+```ts
+import { isReservedSystemName } from "@rello-platform/slugs";
+
+if (isReservedSystemName(requestedSlug)) {
+  return NextResponse.json({ error: "That name is reserved. Choose another." }, { status: 409 });
+}
+```
+
+`isReservedSystemName(value)` compares the way a slug is compared:
+
+1. trim, then lower-case;
+2. strip one leading and one trailing `/`;
+3. treat `_` and `.` the same as `-`;
+4. take the first path segment.
+
+So `"Help_Center"`, `"/help/"` and `"help.center"` all match `help-center`, and `"help/anything"` is reserved because its first segment is `help`. `"smith-team"`, `"helpful"` and `"apis"` are not reserved.
+
+Pass the claimed label or path, not a full hostname: `"help.example.com"` reads as `help-example-com`. A non-string, an empty or whitespace-only string, and a value whose first segment is empty (`"/"`, `"//help"`) return `false`. Those are not reserved names; the caller's own validation refuses an empty or malformed claim.
+
+To reserve another name, add it to the base list in `src/index.ts` and release a minor version.
 
 ## Adding a new slug
 

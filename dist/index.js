@@ -749,3 +749,70 @@ export function isMortgageDataSource(value) {
  * PE's mortgage enum holds only `MORTGAGE_DATA_SOURCES`.
  */
 export const HOME_FIGURE_SOURCES = Object.freeze([...MORTGAGE_DATA_SOURCES, "VALUATION"]);
+// ---------------------------------------------------------------------------
+// Reserved system names — the one list no tenant may claim (Platform KA 3130)
+// ---------------------------------------------------------------------------
+/**
+ * Names the platform keeps for itself, before the platform-slug union is added.
+ * Lower case, hyphenated. Unexported: read `RESERVED_SYSTEM_NAMES`.
+ *
+ * `rallyroo` and `rello` are typed here rather than read from `PLATFORM_BRAND`,
+ * so a later rename adds the new name without releasing the old one.
+ */
+const RESERVED_SYSTEM_BASE_NAMES = [
+    "help", "help-center", "docs", "guide", "guides", "faq", "learn", "support",
+    "api", "admin", "auth", "oauth", "login", "logout", "signin", "sign-in",
+    "signup", "sign-up", "register", "account", "accounts", "billing", "settings",
+    "dashboard", "app", "apps", "www", "mail", "email", "blog", "about", "contact",
+    "privacy", "terms", "legal", "pricing", "status", "static", "assets", "cdn",
+    "unsubscribe", "preferences", "system", "root", "null", "undefined",
+    "rallyroo", "rello",
+];
+/**
+ * Every name reserved for the platform: no tenant, team or user may claim one
+ * as a slug, a subdomain or the first segment of a page path. Kelly,
+ * 2026-12-09: "we should reserve those big names for the system like /help,
+ * etc., and not allow another to reserve those names."
+ *
+ * The base list above, plus every value of `PLATFORM_SLUGS` (so every
+ * `APP_SLUGS` and `ENGINE_SLUGS` value), computed from those exports — a new
+ * app or engine is reserved by the same edit that adds it. Deduplicated,
+ * sorted, lower case, frozen.
+ *
+ * Every app's claim check imports this list (or calls `isReservedSystemName`);
+ * none keeps its own copy. Added v0.19.0.
+ */
+export const RESERVED_SYSTEM_NAMES = Object.freeze([...new Set([...RESERVED_SYSTEM_BASE_NAMES, ...PLATFORM_SLUGS])].sort());
+const RESERVED_SYSTEM_NAME_SET = new Set(RESERVED_SYSTEM_NAMES);
+/**
+ * Is this claimed name reserved for the platform?
+ *
+ * The value is compared the way a slug is compared:
+ *   1. trim, then lower-case;
+ *   2. strip ONE leading "/" and ONE trailing "/";
+ *   3. treat "_" and "." the same as "-";
+ *   4. take the first path segment (up to the first "/").
+ * So "Help_Center", "/help/" and "help.center" all match "help-center", and
+ * "help/anything" is reserved because its first segment is "help".
+ *
+ * Pass the claimed label or path, not a full hostname: "help.example.com"
+ * reads as "help-example-com", which is not reserved.
+ *
+ * Returns false for a non-string, an empty string, whitespace, or a value whose
+ * first segment is empty ("/", "//help"). Those are not reserved names; the
+ * caller's own validation is what refuses an empty or malformed claim.
+ */
+export function isReservedSystemName(value) {
+    if (typeof value !== "string")
+        return false;
+    let name = value.trim().toLowerCase();
+    if (name.startsWith("/"))
+        name = name.slice(1);
+    if (name.endsWith("/"))
+        name = name.slice(0, -1);
+    name = name.replace(/[_.]/g, "-");
+    const firstSegment = name.split("/", 1)[0];
+    if (firstSegment.length === 0)
+        return false;
+    return RESERVED_SYSTEM_NAME_SET.has(firstSegment);
+}
