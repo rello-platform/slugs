@@ -708,19 +708,19 @@ export declare const RESERVED_SYSTEM_NAMES: readonly string[];
 /**
  * Is this claimed name reserved for the platform?
  *
- * The value is compared the way a slug is compared:
- *   1. trim, then lower-case;
- *   2. strip ONE leading "/" and ONE trailing "/";
- *   3. treat "_" and "." the same as "-";
- *   4. take the first path segment (up to the first "/").
- * So "Help_Center", "/help/" and "help.center" all match "help-center", and
- * "help/anything" is reserved because its first segment is "help".
+ * The claim and every list entry are compared by `reservedNameKey`: trim and
+ * lower-case; strip one leading and one trailing "/"; treat "_" and "." as "-";
+ * take the first path segment; trim leading and trailing "-". So "Help_Center",
+ * "/help/" and "help.center" all match "help-center"; "help/anything" is
+ * reserved because its first segment is "help"; "/robots.txt" matches the list
+ * entry "robots.txt"; ".well-known/x" matches "well-known"; "_astro" matches
+ * "_astro".
  *
  * Pass the claimed label or path, not a full hostname: "help.example.com"
  * reads as "help-example-com", which is not reserved.
  *
  * Returns false for a non-string, an empty string, whitespace, or a value whose
- * first segment is empty ("/", "//help"). Those are not reserved names; the
+ * key is empty ("/", "//help", "-", "_"). Those are not reserved names; the
  * caller's own validation is what refuses an empty or malformed claim.
  */
 export declare function isReservedSystemName(value: unknown): boolean;

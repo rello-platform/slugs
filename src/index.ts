@@ -891,19 +891,79 @@ export type HomeFigureSource = (typeof HOME_FIGURE_SOURCES)[number];
 
 /**
  * Names the platform keeps for itself, before the platform-slug union is added.
- * Lower case, hyphenated. Unexported: read `RESERVED_SYSTEM_NAMES`.
+ * Unexported: read `RESERVED_SYSTEM_NAMES`.
  *
- * `rallyroo` and `rello` are typed here rather than read from `PLATFORM_BRAND`,
- * so a later rename adds the new name without releasing the old one.
+ * This is Agent 4's census of every claimable name across the apps (Platform
+ * prompt 3129, 401 names, sorted, lower case), copied from
+ * `tests/fixtures/reserved-names-a4-3129.txt`; a test holds this list equal to
+ * that file. It covers the system words, every app's static top-level route
+ * segment, DNS and mail labels, environment words, link prefixes, the brand
+ * spellings and the root web files (favicon.ico, robots.txt, ...). The census
+ * (`census.md` §4) says where each name came from.
+ *
+ * Entries are kept as written ("favicon.ico", "_astro"); the lookup set runs
+ * each one through the same normaliser as the claimed value.
+ *
+ * `rallyroo` and `rello` stay typed here rather than read from
+ * `PLATFORM_BRAND`, so a later rename adds the new name without releasing the
+ * old one.
+ *
+ * To change the list: edit the fixture and this array together, and release a
+ * minor version.
  */
 const RESERVED_SYSTEM_BASE_NAMES = [
-  "help", "help-center", "docs", "guide", "guides", "faq", "learn", "support",
-  "api", "admin", "auth", "oauth", "login", "logout", "signin", "sign-in",
-  "signup", "sign-up", "register", "account", "accounts", "billing", "settings",
-  "dashboard", "app", "apps", "www", "mail", "email", "blog", "about", "contact",
-  "privacy", "terms", "legal", "pricing", "status", "static", "assets", "cdn",
-  "unsubscribe", "preferences", "system", "root", "null", "undefined",
-  "rallyroo", "rello",
+  "__rello-sites", "_astro", "_version", "about", "abuse", "acceptable-use-policy",
+  "accessibility", "account", "accounts", "adjust-price", "admin", "administrator", "agent",
+  "agents", "alerts", "all", "almost-home", "alpha", "alternatives", "analytics", "anonymous",
+  "answer", "api", "api-docs", "app", "app.js", "apple-icon.png", "apple-touch-icon.png", "apps",
+  "archive", "arive", "assets", "auth", "autoconfig", "autodiscover", "bankstatement-scenarios",
+  "beta", "billing", "bio", "blog", "bounce", "bounces", "branding", "broker", "c", "calendar",
+  "callback", "campaigns", "canary", "cdn", "check-ins", "check-your-rate", "checkout",
+  "checkpoint-thanks", "checkyourrate", "click", "closing", "closing-copilot", "closingcopilot",
+  "communications", "company", "compare", "configurations", "confirm-email", "contact", "content",
+  "content-engine", "contentengine", "conversations", "cookie-policy", "cookies", "coop", "css",
+  "ctas", "currentrates", "custom-domain", "cyr-origin", "d", "dashboard",
+  "data-processing-addendum", "default", "demo", "demo-mlo", "demo-re", "details", "dev",
+  "develop", "developer", "developers", "digest", "discover", "dkim", "dns", "do-not-sell", "docs",
+  "domains", "download", "downloads", "drumbeat", "drumbeat-video-engine", "edge", "edit", "email",
+  "email-logo", "embed", "embeds", "everyone", "explore", "f", "false", "faq", "favicon",
+  "favicon.ico", "favicon.svg", "features", "file", "files", "fonts", "for", "forgot-password",
+  "forms", "ftp", "go", "graphql", "growth", "guest", "guest-mlo", "guest-re-agent", "guide",
+  "guides", "harvest-home", "harvesthome", "health", "healthz", "hellorallyroo", "hellorello",
+  "help", "help-center", "home", "home-insight", "home-ready", "home-scout", "home-stretch",
+  "homeinsight", "homeowner-hub", "homeready", "homescout", "homestretch", "hostmaster",
+  "how-it-works", "hr-site", "icon.png", "icons", "identity", "images", "imap", "img", "imports",
+  "index", "index.html", "insights", "integrations", "internal", "invitations", "invite", "join",
+  "journey-engine", "journeyengine", "journeys", "js", "kiosk", "lab", "landing", "landing-pages",
+  "leads", "learn", "legal", "library", "link", "links", "listings", "llms.txt", "local",
+  "localhost", "login", "logo", "logout", "magic-link", "mail", "main", "manage", "market-intel",
+  "marketintel", "me", "media", "member", "members", "metrics", "mg", "milo", "milo-engine",
+  "miloengine", "mlo", "moderator", "moments", "mx", "new", "newsletter", "newsletter-studio",
+  "newsletterstudio", "nil", "no-reply", "none", "noreply", "notifications", "ns", "ns1", "ns2",
+  "nsmail", "null", "nurture", "oauth", "oauth2", "official", "og", "onboarding", "open",
+  "open-house", "open-house-hub", "open-house-sign-in-sheet", "openhousehub", "opt-in", "org",
+  "organization", "orgs", "origin", "outreach", "oven", "owner", "owners", "pages", "partners",
+  "password", "past-clients", "pathfinder", "pathfinder-pro", "pathfinderpro", "pfp-embed",
+  "phase2", "pipeline", "plan", "plan-ended", "plans", "platform", "pools", "pop", "pop3",
+  "portal", "postmaster", "preferences", "prequal-pro", "prequalpro", "preview",
+  "preview-templates", "previews", "pricing", "privacy", "privacy-policy", "privacy-requests",
+  "private", "prod", "production", "profile", "property-engine", "propertyengine", "public", "qa",
+  "quote", "r", "rallyroo", "rate-check", "rate-watch", "rates", "realtor-prospects", "realtors",
+  "reassess", "redirect", "referrals", "register", "rello", "rello-growth", "rello-platform",
+  "reopt-in", "report-engine", "reports", "reset", "rest", "results", "reverse", "reviews",
+  "reviving", "robots", "robots.txt", "root", "s", "sandbox", "scenarios", "scout", "search",
+  "security", "service-providers", "settings", "sftp", "share", "shares", "sheets", "sign-in",
+  "sign-up", "signin", "signup", "signup-link", "site-preview", "site.webmanifest", "sitemap",
+  "sitemap.xml", "smtp", "sso", "staff", "stage", "staging", "start", "static", "status",
+  "stop-calendar-reminders", "subscribe", "subscription", "subscription-expired", "subscriptions",
+  "super", "super-admin", "superadmin", "support", "system", "t", "team", "team-settings", "teams",
+  "tenant", "tenant-settings", "tenants", "terms", "terms-of-service", "test", "testing", "tests",
+  "text-quote", "the-drumbeat", "the-home-scout", "the-home-stretch", "the-open-house-hub",
+  "the-oven", "thedrumbeat", "thehomescout", "thehomestretch", "theoven", "tickets", "today",
+  "tools", "tours", "track", "tracking", "tracking-engine", "transition", "trial", "true",
+  "undefined", "unsubscribe", "upgrade", "upload", "uploads", "uptime", "url", "user", "users",
+  "v", "v1", "v2", "verified", "verify", "version.txt", "void", "vs", "webhook", "webhooks",
+  "webmaster", "welcome", "welcome-tracked", "well-known", "widget", "widgets", "www",
 ] as const;
 
 /**
@@ -924,33 +984,56 @@ export const RESERVED_SYSTEM_NAMES: readonly string[] = Object.freeze(
   [...new Set<string>([...RESERVED_SYSTEM_BASE_NAMES, ...PLATFORM_SLUGS])].sort(),
 );
 
-const RESERVED_SYSTEM_NAME_SET: ReadonlySet<string> = new Set(RESERVED_SYSTEM_NAMES);
-
 /**
- * Is this claimed name reserved for the platform?
- *
- * The value is compared the way a slug is compared:
+ * The comparison key of a reserved name or a claimed value. One function for
+ * both sides, so a list entry and a claim can never be folded differently:
  *   1. trim, then lower-case;
  *   2. strip ONE leading "/" and ONE trailing "/";
  *   3. treat "_" and "." the same as "-";
- *   4. take the first path segment (up to the first "/").
- * So "Help_Center", "/help/" and "help.center" all match "help-center", and
- * "help/anything" is reserved because its first segment is "help".
- *
- * Pass the claimed label or path, not a full hostname: "help.example.com"
- * reads as "help-example-com", which is not reserved.
- *
- * Returns false for a non-string, an empty string, whitespace, or a value whose
- * first segment is empty ("/", "//help"). Those are not reserved names; the
- * caller's own validation is what refuses an empty or malformed claim.
+ *   4. take the first path segment (up to the first "/");
+ *   5. trim leading and trailing "-" from that segment.
+ * Step 5 is what lets ".well-known", "_astro" and "__rello-sites" match
+ * "well-known", "astro" and "rello-sites". Returns "" when nothing is left.
  */
-export function isReservedSystemName(value: unknown): boolean {
-  if (typeof value !== "string") return false;
+function reservedNameKey(value: string): string {
   let name = value.trim().toLowerCase();
   if (name.startsWith("/")) name = name.slice(1);
   if (name.endsWith("/")) name = name.slice(0, -1);
   name = name.replace(/[_.]/g, "-");
   const firstSegment = name.split("/", 1)[0];
-  if (firstSegment.length === 0) return false;
-  return RESERVED_SYSTEM_NAME_SET.has(firstSegment);
+  return firstSegment.replace(/^-+|-+$/g, "");
+}
+
+/**
+ * The lookup set: every list entry run through `reservedNameKey`, the same
+ * normaliser as the claimed value. Without this, "favicon.ico" on the list could
+ * never match, because the claim is folded to "favicon-ico" (KA 3132).
+ */
+const RESERVED_SYSTEM_NAME_KEYS: ReadonlySet<string> = new Set(
+  RESERVED_SYSTEM_NAMES.map(reservedNameKey).filter((key) => key.length > 0),
+);
+
+/**
+ * Is this claimed name reserved for the platform?
+ *
+ * The claim and every list entry are compared by `reservedNameKey`: trim and
+ * lower-case; strip one leading and one trailing "/"; treat "_" and "." as "-";
+ * take the first path segment; trim leading and trailing "-". So "Help_Center",
+ * "/help/" and "help.center" all match "help-center"; "help/anything" is
+ * reserved because its first segment is "help"; "/robots.txt" matches the list
+ * entry "robots.txt"; ".well-known/x" matches "well-known"; "_astro" matches
+ * "_astro".
+ *
+ * Pass the claimed label or path, not a full hostname: "help.example.com"
+ * reads as "help-example-com", which is not reserved.
+ *
+ * Returns false for a non-string, an empty string, whitespace, or a value whose
+ * key is empty ("/", "//help", "-", "_"). Those are not reserved names; the
+ * caller's own validation is what refuses an empty or malformed claim.
+ */
+export function isReservedSystemName(value: unknown): boolean {
+  if (typeof value !== "string") return false;
+  const key = reservedNameKey(value);
+  if (key.length === 0) return false;
+  return RESERVED_SYSTEM_NAME_KEYS.has(key);
 }

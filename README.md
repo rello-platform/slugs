@@ -92,7 +92,7 @@ if (isEngineSlug(value))    { /* value is EngineSlug */ }
 | `CANONICAL_SET` | `ReadonlySet<PlatformSlug>` | 18 | Fast `.has()` check (pre-populated from `PLATFORM_SLUGS`) |
 | `PLATFORM_BRAND` | frozen `as const` object | — | Any visible product name, domain, support address or logo URL (v0.14.0) |
 | `PlatformBrand` | `type` | — | The type of `PLATFORM_BRAND` |
-| `RESERVED_SYSTEM_NAMES` | frozen `readonly string[]` | 67 | Names no tenant may claim as a slug, subdomain or first path segment (v0.19.0) |
+| `RESERVED_SYSTEM_NAMES` | frozen `readonly string[]` | 401 | Names no tenant may claim as a slug, subdomain or first path segment (v0.19.0) |
 | `isReservedSystemName` | `(value: unknown) => boolean` | — | The claim check: normalises like a slug, refuses the first path segment (v0.19.0) |
 
 ## Home Insight exports (v0.15.0)
@@ -169,7 +169,16 @@ Never type the brand into a visible string; `platform-rules/no-legacy-brand-in-v
 
 Names the platform keeps for itself, so no tenant, team or user can claim `/help`, `admin`, `api` and the like. Kelly, 2026-12-09: *"we should reserve those big names for the system like /help, etc., and not allow another to reserve those names."* Every app's slug, subdomain and page-path check imports this one list; none keeps its own copy.
 
-The list is a base set (help, help-center, docs, api, admin, auth, login, signup, account, billing, settings, www, mail, blog, privacy, terms, pricing, status, unsubscribe, system, null, undefined, rallyroo, rello and others; see `src/index.ts`) plus every value of `PLATFORM_SLUGS`, computed from that export. A new app or engine is reserved by the same edit that adds it. The list is deduplicated, sorted, lower case and frozen.
+The list has 401 names. It is Agent 4's census of every claimable name across the apps (Platform prompt 3129), unioned with every value of `PLATFORM_SLUGS`, which is computed from that export. Every platform slug is already in the census, and a new app or engine is reserved by the same edit that adds it. The census covers:
+- system words (help, admin, api, auth, null, undefined, …);
+- every app's static top-level route segment;
+- DNS and mail labels (mx, ns1, postmaster, …);
+- environment words (dev, staging, preview, …);
+- link prefixes (the single letters c, d, f, r, s, t, v, plus go, track, …);
+- the brand spellings (rallyroo, rello, hellorallyroo, …);
+- the root web files (favicon.ico, robots.txt, llms.txt, …).
+
+`RESERVED_SYSTEM_NAMES` is the human-readable list as given: deduplicated, sorted, lower case and frozen. Its entries may contain `.` and `_` (`favicon.ico`, `_astro`, `__rello-sites`). The test suite holds it equal to `tests/fixtures/reserved-names-a4-3129.txt`, a byte-for-byte copy of the census file.
 
 ```ts
 import { isReservedSystemName } from "@rello-platform/slugs";
@@ -179,18 +188,26 @@ if (isReservedSystemName(requestedSlug)) {
 }
 ```
 
-`isReservedSystemName(value)` compares the way a slug is compared:
+`isReservedSystemName(value)` runs the claimed value **and every list entry** through the same normaliser, so the two sides can never be folded differently:
 
 1. trim, then lower-case;
 2. strip one leading and one trailing `/`;
 3. treat `_` and `.` the same as `-`;
-4. take the first path segment.
+4. take the first path segment;
+5. trim leading and trailing `-` from that segment.
 
-So `"Help_Center"`, `"/help/"` and `"help.center"` all match `help-center`, and `"help/anything"` is reserved because its first segment is `help`. `"smith-team"`, `"helpful"` and `"apis"` are not reserved.
+So:
+- `"Help_Center"`, `"/help/"` and `"help.center"` all match `help-center`;
+- `"help/anything"` is reserved because its first segment is `help`;
+- `"/robots.txt"` and `"FAVICON.ICO"` match the list entries `robots.txt` and `favicon.ico`;
+- `".well-known/acme-challenge/x"` matches `well-known`;
+- `"__rello-sites/x"` matches `__rello-sites`.
 
-Pass the claimed label or path, not a full hostname: `"help.example.com"` reads as `help-example-com`. A non-string, an empty or whitespace-only string, and a value whose first segment is empty (`"/"`, `"//help"`) return `false`. Those are not reserved names; the caller's own validation refuses an empty or malformed claim.
+Because the list is folded too, the folded spellings are reserved as well: `favicon-ico`, `astro`, `version` and `rello-sites`. `"smith-team"`, `"helpful"`, `"apis"` and `"my-favicon"` are not reserved.
 
-To reserve another name, add it to the base list in `src/index.ts` and release a minor version.
+Pass the claimed label or path, not a full hostname: `"help.example.com"` reads as `help-example-com`. A non-string, an empty or whitespace-only string, and a value whose first segment is empty (`"/"`, `"//help"`, `"-"`) return `false`. Those are not reserved names; the caller's own validation refuses an empty or malformed claim.
+
+To reserve another name, add it to both the fixture and the base list in `src/index.ts` (the test fails until they agree), and release a minor version.
 
 ## Adding a new slug
 
