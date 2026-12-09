@@ -231,6 +231,24 @@ export declare function isSurfaceSlug(value: unknown): value is SurfaceSlug;
 export declare const HOME_INSIGHT_PLAN_GRANTS: readonly ["rello-dashboard", "rello-today", "rello-today-tasks", "rello-leads-all", "rello-leads-home-insight", "rello-team-realtor-prospects", "rello-team-performance", "rello-settings", "rello-team-settings-brand", "rello-team-settings-billing", "rello-apps-the-oven", "rello-calendar", "rello-quick-action-create-lead", "rello-quick-action-all-leads", "rello-quick-action-realtor-partners", "rello-quick-action-past-clients", "rello-quick-action-send-homeowner-hub"];
 export type HomeInsightPlanGrant = (typeof HOME_INSIGHT_PLAN_GRANTS)[number];
 /**
+ * The loan officer's grants the agent's own Home Insight plan leaves out (HI-69e, KA ruling K3 from
+ * HOMEINSIGHT-FOR-LOAN-OFFICERS.md decision 3): on her own account she does not find or sponsor other agents, so
+ * Team › Realtor Prospects, Team › Performance and the Realtor Partners quick action stay shut. `satisfies` makes a
+ * misspelled or retired key a compile error here, never a silent no-op removal.
+ */
+declare const HOME_INSIGHT_AGENT_REMOVED_GRANTS: readonly ["rello-team-realtor-prospects", "rello-quick-action-realtor-partners", "rello-team-performance"];
+export type HomeInsightAgentPlanGrant = Exclude<HomeInsightPlanGrant, (typeof HOME_INSIGHT_AGENT_REMOVED_GRANTS)[number]>;
+/**
+ * The agent's own Home Insight plan's grants (HI-69e): `HOME_INSIGHT_PLAN_GRANTS` without the three keys above, in
+ * the same order. Built from the loan officer's list, so a key added there later reaches the agent's plan unless it
+ * is removed here on purpose. Rello's plan seed reads it for the agent plan row.
+ *
+ * Never contains `rello-full`. Frozen: a consumer cannot add a grant at runtime.
+ *
+ * Added v0.17.0.
+ */
+export declare const HOME_INSIGHT_AGENT_PLAN_GRANTS: readonly HomeInsightAgentPlanGrant[];
+/**
  * A tenant's resolved plan access, as Rello's resolver returns it (spec §6
  * X-01). `grants` may be a Set or an array, so the resolver's
  * `ReadonlySet<RelloSurfaceSlug>` and a JSON-decoded `string[]` both fit.

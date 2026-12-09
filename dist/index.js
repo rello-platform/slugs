@@ -398,6 +398,28 @@ export const HOME_INSIGHT_PLAN_GRANTS = Object.freeze([
     "rello-quick-action-send-homeowner-hub",
 ]);
 /**
+ * The loan officer's grants the agent's own Home Insight plan leaves out (HI-69e, KA ruling K3 from
+ * HOMEINSIGHT-FOR-LOAN-OFFICERS.md decision 3): on her own account she does not find or sponsor other agents, so
+ * Team › Realtor Prospects, Team › Performance and the Realtor Partners quick action stay shut. `satisfies` makes a
+ * misspelled or retired key a compile error here, never a silent no-op removal.
+ */
+const HOME_INSIGHT_AGENT_REMOVED_GRANTS = [
+    "rello-team-realtor-prospects",
+    "rello-quick-action-realtor-partners",
+    "rello-team-performance",
+];
+const HOME_INSIGHT_AGENT_REMOVED_SET = new Set(HOME_INSIGHT_AGENT_REMOVED_GRANTS);
+/**
+ * The agent's own Home Insight plan's grants (HI-69e): `HOME_INSIGHT_PLAN_GRANTS` without the three keys above, in
+ * the same order. Built from the loan officer's list, so a key added there later reaches the agent's plan unless it
+ * is removed here on purpose. Rello's plan seed reads it for the agent plan row.
+ *
+ * Never contains `rello-full`. Frozen: a consumer cannot add a grant at runtime.
+ *
+ * Added v0.17.0.
+ */
+export const HOME_INSIGHT_AGENT_PLAN_GRANTS = Object.freeze(HOME_INSIGHT_PLAN_GRANTS.filter((g) => !HOME_INSIGHT_AGENT_REMOVED_SET.has(g)));
+/**
  * Is this surface open for this access? Pure: FULL opens every surface;
  * GRANTS_ONLY opens exactly the keys it grants.
  *

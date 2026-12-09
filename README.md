@@ -103,6 +103,7 @@ Added for Home Insight (spec `RELLO-HOME-INSIGHT/_SPEC-FEATURE.md`, unit HI-01).
 | `HH_SURFACE_SLUGS` | frozen list (`hh-lead-buying`) | Harvest Home lead buying, decided by Rello's plan access. |
 | `SURFACE_SLUGS` / `SurfaceSlug` / `isSurfaceSlug` | derived list, type, guard | Every key `isSurfaceOpen` answers for. |
 | `HOME_INSIGHT_PLAN_GRANTS` | frozen list (17) | The Home Insight plan's grants, the one copy. Never contains `rello-full`. |
+| `HOME_INSIGHT_AGENT_PLAN_GRANTS` / `HomeInsightAgentPlanGrant` | frozen list (14), type | **v0.17.0 (HI-69e).** The agent's own Home Insight plan's grants: `HOME_INSIGHT_PLAN_GRANTS` without `rello-team-realtor-prospects`, `rello-team-performance` and `rello-quick-action-realtor-partners`, in the same order. Built from the loan officer's list, so a key added there reaches it unless removed on purpose. |
 | `isSurfaceOpen(access, key)` / `SurfaceAccess` | pure function, type | `FULL` → open; `GRANTS_ONLY` → open only if granted; `unknown` or malformed → `false`. `false` on unknown is not "locked": check `access.state` and treat unknown as unknown. |
 | `PRO_CATEGORIES` / `PRO_CATEGORY_VALUES` / `ProCategory` / `isProCategory` | 40 entries `{value, label, group, settlementService, hubTab}` | The one pro category list (NS `PartnerType` + `PROPERTY_MANAGER`). The Oven, Home Scout, NS and Rello's wizard follow it. |
 | `PRO_CATEGORY_GROUPS` | 6 `{key, label}` | Group headings, in screen order. |
