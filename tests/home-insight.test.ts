@@ -73,6 +73,9 @@ const SPEC_SURFACE_KEYS = [
   "rello-quick-action-send-homeowner-hub",
   // HI-69g (a0, v0.18.0): the agent's MLO Partners settings (invite / link a loan officer). Agent grants only.
   "rello-settings-mlo-partners",
+  // HI-69g (a0 round 2, v0.18.0): a loan officer's partner requests (an agent's request + the joint-advertising
+  // consent). Loan-officer grants only.
+  "rello-partner-requests",
 ];
 
 // §4 L-13, the grant table, row by row (as amended by the KA ruling of 2026-11-28, HA-1r).
@@ -94,6 +97,8 @@ const L13_GRANTS = [
   "rello-quick-action-realtor-partners",
   "rello-quick-action-past-clients",
   "rello-quick-action-send-homeowner-hub",
+  // HI-69g (KA ruling on prompt 486's BLOCKER): appended, so the loan officer can answer an agent's partner request.
+  "rello-partner-requests",
 ];
 
 describe("RELLO_SURFACE_SLUGS", () => {
@@ -108,7 +113,7 @@ describe("RELLO_SURFACE_SLUGS", () => {
     expect(RELLO_SURFACE_SLUGS).toContain("rello-calendar");
   });
 
-  test("is exactly part A §4a's keys plus rello-calendar, audit-log, custom-domain and settings-mlo-partners (HI-69g)", () => {
+  test("is exactly part A §4a's keys plus rello-calendar, audit-log, custom-domain, settings-mlo-partners and partner-requests (HI-69g)", () => {
     expect([...RELLO_SURFACE_SLUGS]).toEqual(SPEC_SURFACE_KEYS);
   });
 
@@ -194,7 +199,7 @@ describe("HOME_INSIGHT_PLAN_GRANTS", () => {
     expect(HOME_INSIGHT_PLAN_GRANTS as readonly string[]).not.toContain("hh-lead-buying");
   });
 
-  test("is exactly §4 L-13's grant table", () => {
+  test("is exactly §4 L-13's grant table, then rello-partner-requests (HI-69g)", () => {
     expect([...HOME_INSIGHT_PLAN_GRANTS]).toEqual(L13_GRANTS);
   });
 
