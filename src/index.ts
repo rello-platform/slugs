@@ -379,6 +379,13 @@ export const RELLO_SURFACE_SLUGS = Object.freeze([
   "rello-quick-action-realtor-partners",
   "rello-quick-action-past-clients",
   "rello-quick-action-send-homeowner-hub",
+  // Added v0.18.0 (HI-69g): Settings › MLO Partners, where an agent invites and links a loan officer. Granted only
+  // on the agent's own Home Insight plan (HOME_INSIGHT_AGENT_PLAN_GRANTS), never on the loan officer's.
+  "rello-settings-mlo-partners",
+  // Added v0.18.0 (HI-69g): a loan officer's partner requests, where the loan officer sees an agent's request and gives the
+  // joint-advertising consent. Granted only on the loan officer's Home Insight plan (HOME_INSIGHT_PLAN_GRANTS), never
+  // on the agent's.
+  "rello-partner-requests",
 ] as const);
 
 export type RelloSurfaceSlug = (typeof RELLO_SURFACE_SLUGS)[number];
@@ -422,6 +429,8 @@ export function isSurfaceSlug(value: unknown): value is SurfaceSlug {
  * Custom Domain settings tabs stay locked (prospectus :303, KA ruling
  * 2026-11-28 HA-1r); `rello-team-settings-brand` opens Brand & White-Label only.
  * Lead buying (`hh-lead-buying`) is not on the plan.
+ * v0.18.0 (HI-69g): appends `rello-partner-requests`, the loan officer's partner requests; the agent's list never
+ * inherits it.
  *
  * Frozen: a consumer cannot add a grant at runtime.
  *
@@ -445,6 +454,9 @@ export const HOME_INSIGHT_PLAN_GRANTS = Object.freeze([
   "rello-quick-action-realtor-partners",
   "rello-quick-action-past-clients",
   "rello-quick-action-send-homeowner-hub",
+  // Added v0.18.0 (HI-69g, KA ruling on prompt 486): the loan officer answers an agent's partner request. Loan
+  // officers only: HOME_INSIGHT_AGENT_LOAN_OFFICER_ONLY_GRANTS below keeps it off the agent's list.
+  "rello-partner-requests",
 ] as const satisfies readonly Exclude<RelloSurfaceSlug, "rello-full">[]);
 
 export type HomeInsightPlanGrant = (typeof HOME_INSIGHT_PLAN_GRANTS)[number];
@@ -461,22 +473,55 @@ const HOME_INSIGHT_AGENT_REMOVED_GRANTS = [
   "rello-team-performance",
 ] as const satisfies readonly HomeInsightPlanGrant[];
 
-export type HomeInsightAgentPlanGrant = Exclude<HomeInsightPlanGrant, (typeof HOME_INSIGHT_AGENT_REMOVED_GRANTS)[number]>;
+/**
+ * The keys the agent's own Home Insight plan has and the loan officer's does not (HI-69g, recon
+ * RELLO-HOME-INSIGHT/HI-69g-RECON-261209.md §1.2): Settings › MLO Partners, so the agent can invite and link the loan officer
+ * whose verified NMLS unlocks the agent's homeowners' figures (KA ruling 2026-12-09 on Kelly's 01:56Z text). Rello gates
+ * `/settings/mlo-partners/*` and the invite routes on it. `satisfies` keeps `rello-full` out by type.
+ */
+const HOME_INSIGHT_AGENT_ADDED_GRANTS = [
+  "rello-settings-mlo-partners",
+] as const satisfies readonly Exclude<RelloSurfaceSlug, "rello-full">[];
 
-const HOME_INSIGHT_AGENT_REMOVED_SET: ReadonlySet<string> = new Set<string>(HOME_INSIGHT_AGENT_REMOVED_GRANTS);
+export type HomeInsightAgentPlanGrant =
+  | HomeInsightAgentInheritedGrant
+  | (typeof HOME_INSIGHT_AGENT_ADDED_GRANTS)[number];
 
 /**
- * The agent's own Home Insight plan's grants (HI-69e): `HOME_INSIGHT_PLAN_GRANTS` without the three keys above, in
- * the same order. Built from the loan officer's list, so a key added there later reaches the agent's plan unless it
- * is removed here on purpose. Rello's plan seed reads it for the agent plan row.
+ * The loan officer's keys that belong to that role alone, never the agent's (HI-69g, KA ruling on prompt 486): the
+ * partner requests, where the loan officer answers an agent's request and gives the joint-advertising consent. Named apart from the K3
+ * removals above so the two reasons cannot be confused, and removed from the agent's list by the same filter, so the
+ * agent's list can never inherit them. `satisfies` makes a misspelled key a compile error.
+ */
+const HOME_INSIGHT_AGENT_LOAN_OFFICER_ONLY_GRANTS = [
+  "rello-partner-requests",
+] as const satisfies readonly HomeInsightPlanGrant[];
+
+const HOME_INSIGHT_AGENT_REMOVED_SET: ReadonlySet<string> = new Set<string>([
+  ...HOME_INSIGHT_AGENT_REMOVED_GRANTS,
+  ...HOME_INSIGHT_AGENT_LOAN_OFFICER_ONLY_GRANTS,
+]);
+
+/** The loan officer's keys the agent's list keeps: the loan officer's list minus the K3 three and minus that role's own keys. */
+type HomeInsightAgentInheritedGrant = Exclude<
+  HomeInsightPlanGrant,
+  (typeof HOME_INSIGHT_AGENT_REMOVED_GRANTS)[number] | (typeof HOME_INSIGHT_AGENT_LOAN_OFFICER_ONLY_GRANTS)[number]
+>;
+
+/**
+ * The agent's own Home Insight plan's grants (HI-69e): `HOME_INSIGHT_PLAN_GRANTS` without the K3 three keys and
+ * without the loan officer's own keys (HI-69g: `rello-partner-requests`), in the same order, then the agent-only keys
+ * (HI-69g: `rello-settings-mlo-partners`). Built from the loan officer's list, so a key added there later
+ * reaches the agent's plan unless it is removed here on purpose. Rello's plan seed reads it for the agent plan row.
  *
  * Never contains `rello-full`. Frozen: a consumer cannot add a grant at runtime.
  *
- * Added v0.17.0.
+ * Added v0.17.0. v0.18.0: gains `rello-settings-mlo-partners` and never inherits `rello-partner-requests` (HI-69g).
  */
-export const HOME_INSIGHT_AGENT_PLAN_GRANTS: readonly HomeInsightAgentPlanGrant[] = Object.freeze(
-  HOME_INSIGHT_PLAN_GRANTS.filter((g): g is HomeInsightAgentPlanGrant => !HOME_INSIGHT_AGENT_REMOVED_SET.has(g)),
-);
+export const HOME_INSIGHT_AGENT_PLAN_GRANTS: readonly HomeInsightAgentPlanGrant[] = Object.freeze([
+  ...HOME_INSIGHT_PLAN_GRANTS.filter((g): g is HomeInsightAgentInheritedGrant => !HOME_INSIGHT_AGENT_REMOVED_SET.has(g)),
+  ...HOME_INSIGHT_AGENT_ADDED_GRANTS,
+]);
 
 /**
  * A tenant's resolved plan access, as Rello's resolver returns it (spec §6

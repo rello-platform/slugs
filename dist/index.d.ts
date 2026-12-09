@@ -195,7 +195,7 @@ export type SystemTenantId = typeof PLATFORM_TENANT_ID | typeof GROWTH_HOUSE_TEN
  *
  * Added v0.15.0.
  */
-export declare const RELLO_SURFACE_SLUGS: readonly ["rello-full", "rello-dashboard", "rello-today", "rello-today-tasks", "rello-leads-all", "rello-leads-home-insight", "rello-team-realtor-prospects", "rello-team-performance", "rello-apps-the-oven", "rello-calendar", "rello-settings", "rello-team-settings-lead-intelligence", "rello-team-settings-team", "rello-team-settings-brand", "rello-team-settings-billing", "rello-team-settings-audit-log", "rello-team-settings-custom-domain", "rello-quick-action-create-lead", "rello-quick-action-all-leads", "rello-quick-action-realtor-partners", "rello-quick-action-past-clients", "rello-quick-action-send-homeowner-hub"];
+export declare const RELLO_SURFACE_SLUGS: readonly ["rello-full", "rello-dashboard", "rello-today", "rello-today-tasks", "rello-leads-all", "rello-leads-home-insight", "rello-team-realtor-prospects", "rello-team-performance", "rello-apps-the-oven", "rello-calendar", "rello-settings", "rello-team-settings-lead-intelligence", "rello-team-settings-team", "rello-team-settings-brand", "rello-team-settings-billing", "rello-team-settings-audit-log", "rello-team-settings-custom-domain", "rello-quick-action-create-lead", "rello-quick-action-all-leads", "rello-quick-action-realtor-partners", "rello-quick-action-past-clients", "rello-quick-action-send-homeowner-hub", "rello-settings-mlo-partners", "rello-partner-requests"];
 export type RelloSurfaceSlug = (typeof RELLO_SURFACE_SLUGS)[number];
 /**
  * Harvest Home surface keys decided by Rello's plan access.
@@ -209,7 +209,7 @@ export type RelloSurfaceSlug = (typeof RELLO_SURFACE_SLUGS)[number];
 export declare const HH_SURFACE_SLUGS: readonly ["hh-lead-buying"];
 export type HhSurfaceSlug = (typeof HH_SURFACE_SLUGS)[number];
 /** Every surface key `isSurfaceOpen` answers for. Derived; do not hand-maintain. */
-export declare const SURFACE_SLUGS: readonly ["rello-full", "rello-dashboard", "rello-today", "rello-today-tasks", "rello-leads-all", "rello-leads-home-insight", "rello-team-realtor-prospects", "rello-team-performance", "rello-apps-the-oven", "rello-calendar", "rello-settings", "rello-team-settings-lead-intelligence", "rello-team-settings-team", "rello-team-settings-brand", "rello-team-settings-billing", "rello-team-settings-audit-log", "rello-team-settings-custom-domain", "rello-quick-action-create-lead", "rello-quick-action-all-leads", "rello-quick-action-realtor-partners", "rello-quick-action-past-clients", "rello-quick-action-send-homeowner-hub", "hh-lead-buying"];
+export declare const SURFACE_SLUGS: readonly ["rello-full", "rello-dashboard", "rello-today", "rello-today-tasks", "rello-leads-all", "rello-leads-home-insight", "rello-team-realtor-prospects", "rello-team-performance", "rello-apps-the-oven", "rello-calendar", "rello-settings", "rello-team-settings-lead-intelligence", "rello-team-settings-team", "rello-team-settings-brand", "rello-team-settings-billing", "rello-team-settings-audit-log", "rello-team-settings-custom-domain", "rello-quick-action-create-lead", "rello-quick-action-all-leads", "rello-quick-action-realtor-partners", "rello-quick-action-past-clients", "rello-quick-action-send-homeowner-hub", "rello-settings-mlo-partners", "rello-partner-requests", "hh-lead-buying"];
 export type SurfaceSlug = RelloSurfaceSlug | HhSurfaceSlug;
 /** True only for an exact Rello surface key (no trimming, no case folding). */
 export declare function isRelloSurfaceSlug(value: unknown): value is RelloSurfaceSlug;
@@ -223,12 +223,14 @@ export declare function isSurfaceSlug(value: unknown): value is SurfaceSlug;
  * Custom Domain settings tabs stay locked (prospectus :303, KA ruling
  * 2026-11-28 HA-1r); `rello-team-settings-brand` opens Brand & White-Label only.
  * Lead buying (`hh-lead-buying`) is not on the plan.
+ * v0.18.0 (HI-69g): appends `rello-partner-requests`, the loan officer's partner requests; the agent's list never
+ * inherits it.
  *
  * Frozen: a consumer cannot add a grant at runtime.
  *
  * Added v0.15.0.
  */
-export declare const HOME_INSIGHT_PLAN_GRANTS: readonly ["rello-dashboard", "rello-today", "rello-today-tasks", "rello-leads-all", "rello-leads-home-insight", "rello-team-realtor-prospects", "rello-team-performance", "rello-settings", "rello-team-settings-brand", "rello-team-settings-billing", "rello-apps-the-oven", "rello-calendar", "rello-quick-action-create-lead", "rello-quick-action-all-leads", "rello-quick-action-realtor-partners", "rello-quick-action-past-clients", "rello-quick-action-send-homeowner-hub"];
+export declare const HOME_INSIGHT_PLAN_GRANTS: readonly ["rello-dashboard", "rello-today", "rello-today-tasks", "rello-leads-all", "rello-leads-home-insight", "rello-team-realtor-prospects", "rello-team-performance", "rello-settings", "rello-team-settings-brand", "rello-team-settings-billing", "rello-apps-the-oven", "rello-calendar", "rello-quick-action-create-lead", "rello-quick-action-all-leads", "rello-quick-action-realtor-partners", "rello-quick-action-past-clients", "rello-quick-action-send-homeowner-hub", "rello-partner-requests"];
 export type HomeInsightPlanGrant = (typeof HOME_INSIGHT_PLAN_GRANTS)[number];
 /**
  * The loan officer's grants the agent's own Home Insight plan leaves out (HI-69e, KA ruling K3 from
@@ -237,15 +239,32 @@ export type HomeInsightPlanGrant = (typeof HOME_INSIGHT_PLAN_GRANTS)[number];
  * misspelled or retired key a compile error here, never a silent no-op removal.
  */
 declare const HOME_INSIGHT_AGENT_REMOVED_GRANTS: readonly ["rello-team-realtor-prospects", "rello-quick-action-realtor-partners", "rello-team-performance"];
-export type HomeInsightAgentPlanGrant = Exclude<HomeInsightPlanGrant, (typeof HOME_INSIGHT_AGENT_REMOVED_GRANTS)[number]>;
 /**
- * The agent's own Home Insight plan's grants (HI-69e): `HOME_INSIGHT_PLAN_GRANTS` without the three keys above, in
- * the same order. Built from the loan officer's list, so a key added there later reaches the agent's plan unless it
- * is removed here on purpose. Rello's plan seed reads it for the agent plan row.
+ * The keys the agent's own Home Insight plan has and the loan officer's does not (HI-69g, recon
+ * RELLO-HOME-INSIGHT/HI-69g-RECON-261209.md §1.2): Settings › MLO Partners, so the agent can invite and link the loan officer
+ * whose verified NMLS unlocks the agent's homeowners' figures (KA ruling 2026-12-09 on Kelly's 01:56Z text). Rello gates
+ * `/settings/mlo-partners/*` and the invite routes on it. `satisfies` keeps `rello-full` out by type.
+ */
+declare const HOME_INSIGHT_AGENT_ADDED_GRANTS: readonly ["rello-settings-mlo-partners"];
+export type HomeInsightAgentPlanGrant = HomeInsightAgentInheritedGrant | (typeof HOME_INSIGHT_AGENT_ADDED_GRANTS)[number];
+/**
+ * The loan officer's keys that belong to that role alone, never the agent's (HI-69g, KA ruling on prompt 486): the
+ * partner requests, where the loan officer answers an agent's request and gives the joint-advertising consent. Named apart from the K3
+ * removals above so the two reasons cannot be confused, and removed from the agent's list by the same filter, so the
+ * agent's list can never inherit them. `satisfies` makes a misspelled key a compile error.
+ */
+declare const HOME_INSIGHT_AGENT_LOAN_OFFICER_ONLY_GRANTS: readonly ["rello-partner-requests"];
+/** The loan officer's keys the agent's list keeps: the loan officer's list minus the K3 three and minus that role's own keys. */
+type HomeInsightAgentInheritedGrant = Exclude<HomeInsightPlanGrant, (typeof HOME_INSIGHT_AGENT_REMOVED_GRANTS)[number] | (typeof HOME_INSIGHT_AGENT_LOAN_OFFICER_ONLY_GRANTS)[number]>;
+/**
+ * The agent's own Home Insight plan's grants (HI-69e): `HOME_INSIGHT_PLAN_GRANTS` without the K3 three keys and
+ * without the loan officer's own keys (HI-69g: `rello-partner-requests`), in the same order, then the agent-only keys
+ * (HI-69g: `rello-settings-mlo-partners`). Built from the loan officer's list, so a key added there later
+ * reaches the agent's plan unless it is removed here on purpose. Rello's plan seed reads it for the agent plan row.
  *
  * Never contains `rello-full`. Frozen: a consumer cannot add a grant at runtime.
  *
- * Added v0.17.0.
+ * Added v0.17.0. v0.18.0: gains `rello-settings-mlo-partners` and never inherits `rello-partner-requests` (HI-69g).
  */
 export declare const HOME_INSIGHT_AGENT_PLAN_GRANTS: readonly HomeInsightAgentPlanGrant[];
 /**
@@ -307,7 +326,7 @@ export declare function isSurfaceOpen(access: SurfaceAccess | null | undefined, 
  * (PathfinderPro `FEATURE_SLUGS[3]` / `[4]`, Rello tests destructuring
  * `[RATES, FULL, CYR]`). Append new slugs; never insert before them.
  */
-export declare const FEATURE_SLUGS: readonly ["pfp-rates", "pfp-full", "check-your-rate", "refi-radar", "pfp-signature", "rello-full", "rello-dashboard", "rello-today", "rello-today-tasks", "rello-leads-all", "rello-leads-home-insight", "rello-team-realtor-prospects", "rello-team-performance", "rello-apps-the-oven", "rello-calendar", "rello-settings", "rello-team-settings-lead-intelligence", "rello-team-settings-team", "rello-team-settings-brand", "rello-team-settings-billing", "rello-team-settings-audit-log", "rello-team-settings-custom-domain", "rello-quick-action-create-lead", "rello-quick-action-all-leads", "rello-quick-action-realtor-partners", "rello-quick-action-past-clients", "rello-quick-action-send-homeowner-hub", "hh-lead-buying"];
+export declare const FEATURE_SLUGS: readonly ["pfp-rates", "pfp-full", "check-your-rate", "refi-radar", "pfp-signature", "rello-full", "rello-dashboard", "rello-today", "rello-today-tasks", "rello-leads-all", "rello-leads-home-insight", "rello-team-realtor-prospects", "rello-team-performance", "rello-apps-the-oven", "rello-calendar", "rello-settings", "rello-team-settings-lead-intelligence", "rello-team-settings-team", "rello-team-settings-brand", "rello-team-settings-billing", "rello-team-settings-audit-log", "rello-team-settings-custom-domain", "rello-quick-action-create-lead", "rello-quick-action-all-leads", "rello-quick-action-realtor-partners", "rello-quick-action-past-clients", "rello-quick-action-send-homeowner-hub", "rello-settings-mlo-partners", "rello-partner-requests", "hh-lead-buying"];
 export type FeatureSlug = (typeof FEATURE_SLUGS)[number];
 /** True only for an exact canonical feature slug (no trimming, no case folding, no aliases). */
 export declare function isFeatureSlug(value: unknown): value is FeatureSlug;
