@@ -71,6 +71,8 @@ const SPEC_SURFACE_KEYS = [
   "rello-quick-action-realtor-partners",
   "rello-quick-action-past-clients",
   "rello-quick-action-send-homeowner-hub",
+  // HI-69g (a0, v0.18.0): the agent's MLO Partners settings (invite / link a loan officer). Agent grants only.
+  "rello-settings-mlo-partners",
 ];
 
 // §4 L-13, the grant table, row by row (as amended by the KA ruling of 2026-11-28, HA-1r).
@@ -106,7 +108,7 @@ describe("RELLO_SURFACE_SLUGS", () => {
     expect(RELLO_SURFACE_SLUGS).toContain("rello-calendar");
   });
 
-  test("is exactly part A §4a's keys plus rello-calendar, audit-log and custom-domain", () => {
+  test("is exactly part A §4a's keys plus rello-calendar, audit-log, custom-domain and settings-mlo-partners (HI-69g)", () => {
     expect([...RELLO_SURFACE_SLUGS]).toEqual(SPEC_SURFACE_KEYS);
   });
 

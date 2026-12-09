@@ -99,11 +99,11 @@ Added for Home Insight (spec `RELLO-HOME-INSIGHT/_SPEC-FEATURE.md`, unit HI-01).
 
 | Export | Kind | Use when |
 |---|---|---|
-| `RELLO_SURFACE_SLUGS` / `RelloSurfaceSlug` / `isRelloSurfaceSlug` | frozen list (22), type, guard | The key each hub surface carries. `rello-full` is the key of every surface not named, including later ones. Internal identifiers: never shown to customers. |
+| `RELLO_SURFACE_SLUGS` / `RelloSurfaceSlug` / `isRelloSurfaceSlug` | frozen list (23), type, guard | The key each hub surface carries. `rello-full` is the key of every surface not named, including later ones. Internal identifiers: never shown to customers. **v0.18.0 (HI-69g):** appends `rello-settings-mlo-partners` (Settings › MLO Partners). |
 | `HH_SURFACE_SLUGS` | frozen list (`hh-lead-buying`) | Harvest Home lead buying, decided by Rello's plan access. |
 | `SURFACE_SLUGS` / `SurfaceSlug` / `isSurfaceSlug` | derived list, type, guard | Every key `isSurfaceOpen` answers for. |
 | `HOME_INSIGHT_PLAN_GRANTS` | frozen list (17) | The Home Insight plan's grants, the one copy. Never contains `rello-full`. |
-| `HOME_INSIGHT_AGENT_PLAN_GRANTS` / `HomeInsightAgentPlanGrant` | frozen list (14), type | **v0.17.0 (HI-69e).** The agent's own Home Insight plan's grants: `HOME_INSIGHT_PLAN_GRANTS` without `rello-team-realtor-prospects`, `rello-team-performance` and `rello-quick-action-realtor-partners`, in the same order. Built from the loan officer's list, so a key added there reaches it unless removed on purpose. |
+| `HOME_INSIGHT_AGENT_PLAN_GRANTS` / `HomeInsightAgentPlanGrant` | frozen list (15), type | **v0.17.0 (HI-69e).** The agent's own Home Insight plan's grants: `HOME_INSIGHT_PLAN_GRANTS` without `rello-team-realtor-prospects`, `rello-team-performance` and `rello-quick-action-realtor-partners`, in the same order. Built from the loan officer's list, so a key added there reaches it unless removed on purpose. **v0.18.0 (HI-69g):** then `rello-settings-mlo-partners`, the agent-only key that opens Settings › MLO Partners so she can invite and link a loan officer. `HOME_INSIGHT_PLAN_GRANTS` (the loan officer's 17) is unchanged. |
 | `isSurfaceOpen(access, key)` / `SurfaceAccess` | pure function, type | `FULL` → open; `GRANTS_ONLY` → open only if granted; `unknown` or malformed → `false`. `false` on unknown is not "locked": check `access.state` and treat unknown as unknown. |
 | `PRO_CATEGORIES` / `PRO_CATEGORY_VALUES` / `ProCategory` / `isProCategory` | 40 entries `{value, label, group, settlementService, hubTab}` | The one pro category list (NS `PartnerType` + `PROPERTY_MANAGER`). The Oven, Home Scout, NS and Rello's wizard follow it. |
 | `PRO_CATEGORY_GROUPS` | 6 `{key, label}` | Group headings, in screen order. |

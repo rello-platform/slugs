@@ -342,6 +342,9 @@ export const RELLO_SURFACE_SLUGS = Object.freeze([
     "rello-quick-action-realtor-partners",
     "rello-quick-action-past-clients",
     "rello-quick-action-send-homeowner-hub",
+    // Added v0.18.0 (HI-69g): Settings › MLO Partners, where an agent invites and links a loan officer. Granted only
+    // on the agent's own Home Insight plan (HOME_INSIGHT_AGENT_PLAN_GRANTS), never on the loan officer's.
+    "rello-settings-mlo-partners",
 ]);
 /**
  * Harvest Home surface keys decided by Rello's plan access.
@@ -408,17 +411,29 @@ const HOME_INSIGHT_AGENT_REMOVED_GRANTS = [
     "rello-quick-action-realtor-partners",
     "rello-team-performance",
 ];
+/**
+ * The keys the agent's own Home Insight plan has and the loan officer's does not (HI-69g, recon
+ * RELLO-HOME-INSIGHT/HI-69g-RECON-261209.md §1.2): Settings › MLO Partners, so she can invite and link the loan officer
+ * whose verified NMLS unlocks her homeowners' figures (KA ruling 2026-12-09 on Kelly's 01:56Z text). Rello gates
+ * `/settings/mlo-partners/*` and the invite routes on it. `satisfies` keeps `rello-full` out by type.
+ */
+const HOME_INSIGHT_AGENT_ADDED_GRANTS = [
+    "rello-settings-mlo-partners",
+];
 const HOME_INSIGHT_AGENT_REMOVED_SET = new Set(HOME_INSIGHT_AGENT_REMOVED_GRANTS);
 /**
  * The agent's own Home Insight plan's grants (HI-69e): `HOME_INSIGHT_PLAN_GRANTS` without the three keys above, in
- * the same order. Built from the loan officer's list, so a key added there later reaches the agent's plan unless it
- * is removed here on purpose. Rello's plan seed reads it for the agent plan row.
+ * the same order, then the agent-only keys (HI-69g). Built from the loan officer's list, so a key added there later
+ * reaches the agent's plan unless it is removed here on purpose. Rello's plan seed reads it for the agent plan row.
  *
  * Never contains `rello-full`. Frozen: a consumer cannot add a grant at runtime.
  *
- * Added v0.17.0.
+ * Added v0.17.0. v0.18.0: gains `rello-settings-mlo-partners` (HI-69g).
  */
-export const HOME_INSIGHT_AGENT_PLAN_GRANTS = Object.freeze(HOME_INSIGHT_PLAN_GRANTS.filter((g) => !HOME_INSIGHT_AGENT_REMOVED_SET.has(g)));
+export const HOME_INSIGHT_AGENT_PLAN_GRANTS = Object.freeze([
+    ...HOME_INSIGHT_PLAN_GRANTS.filter((g) => !HOME_INSIGHT_AGENT_REMOVED_SET.has(g)),
+    ...HOME_INSIGHT_AGENT_ADDED_GRANTS,
+]);
 /**
  * Is this surface open for this access? Pure: FULL opens every surface;
  * GRANTS_ONLY opens exactly the keys it grants.

@@ -22,6 +22,12 @@ const REMOVED_FOR_AGENT = [
   "rello-team-performance",
 ];
 
+// HOME INSIGHT HI-69g (a0) (recon RELLO-HOME-INSIGHT/HI-69g-RECON-261209.md §1.2, prompt 486): on her own plan the
+// agent invites and links a loan officer from Settings › MLO Partners. Rello gates /settings/mlo-partners/* and the
+// invite routes on rello-full today (src/lib/access/surface-route-map.ts:138-140, :392-394 @ 9450453f7), so the agent
+// list gains one key the loan officer's list does not have.
+const ADDED_FOR_AGENT = ["rello-settings-mlo-partners"];
+
 // HOME_INSIGHT_PLAN_GRANTS as it stood at origin/main 15148598 (v0.16.0), written out, so a change to the loan
 // officer's list is caught here and not silently mirrored.
 const LOAN_OFFICER_GRANTS_AT_V0_16_0 = [
@@ -59,6 +65,7 @@ const AGENT_GRANTS = [
   "rello-quick-action-all-leads",
   "rello-quick-action-past-clients",
   "rello-quick-action-send-homeowner-hub",
+  "rello-settings-mlo-partners",
 ];
 
 describe("HOME_INSIGHT_AGENT_PLAN_GRANTS", () => {
@@ -67,11 +74,26 @@ describe("HOME_INSIGHT_AGENT_PLAN_GRANTS", () => {
     expect(HOME_INSIGHT_AGENT_PLAN_GRANTS.length).toBeGreaterThan(0);
   });
 
-  test("is the loan officer's list minus exactly the three agent-less keys, in the loan officer's order", () => {
-    const expected = HOME_INSIGHT_PLAN_GRANTS.filter((g) => !REMOVED_FOR_AGENT.includes(g));
+  test("is the loan officer's list minus exactly the three agent-less keys, in the loan officer's order, then the agent-only key", () => {
+    const expected = [...HOME_INSIGHT_PLAN_GRANTS.filter((g) => !REMOVED_FOR_AGENT.includes(g)), ...ADDED_FOR_AGENT];
     expect([...HOME_INSIGHT_AGENT_PLAN_GRANTS]).toEqual(expected);
-    expect(HOME_INSIGHT_AGENT_PLAN_GRANTS.length).toBe(HOME_INSIGHT_PLAN_GRANTS.length - REMOVED_FOR_AGENT.length);
+    expect(HOME_INSIGHT_AGENT_PLAN_GRANTS.length).toBe(
+      HOME_INSIGHT_PLAN_GRANTS.length - REMOVED_FOR_AGENT.length + ADDED_FOR_AGENT.length,
+    );
     expect([...HOME_INSIGHT_AGENT_PLAN_GRANTS]).toEqual(AGENT_GRANTS);
+  });
+
+  test("HI-69g: opens the MLO Partners surface for the agent and never for the loan officer", () => {
+    for (const key of ADDED_FOR_AGENT) {
+      expect(RELLO_SURFACE_SLUGS as readonly string[]).toContain(key);
+      expect(FEATURE_SLUGS as readonly string[]).toContain(key);
+      expect(HOME_INSIGHT_AGENT_PLAN_GRANTS as readonly string[]).toContain(key);
+      expect(HOME_INSIGHT_PLAN_GRANTS as readonly string[]).not.toContain(key);
+      const agent: SurfaceAccess = { state: "known", mode: "GRANTS_ONLY", grants: HOME_INSIGHT_AGENT_PLAN_GRANTS, trialEndsAt: null };
+      const loanOfficer: SurfaceAccess = { state: "known", mode: "GRANTS_ONLY", grants: HOME_INSIGHT_PLAN_GRANTS, trialEndsAt: null };
+      expect(isSurfaceOpen(agent, key as HomeInsightAgentPlanGrant)).toBe(true);
+      expect(isSurfaceOpen(loanOfficer, key as HomeInsightAgentPlanGrant)).toBe(false);
+    }
   });
 
   test("each removed key is on the loan officer's list (so the removal is real) and off the agent's", () => {
@@ -113,6 +135,8 @@ describe("HOME_INSIGHT_AGENT_PLAN_GRANTS", () => {
   test("the agent grant type excludes the three keys", () => {
     const ok: HomeInsightAgentPlanGrant = "rello-today";
     expect(ok).toBe("rello-today");
+    const partners: HomeInsightAgentPlanGrant = "rello-settings-mlo-partners";
+    expect(partners).toBe("rello-settings-mlo-partners");
     // @ts-expect-error: Realtor Prospects is not an agent grant.
     const notAgent: HomeInsightAgentPlanGrant = "rello-team-realtor-prospects";
     expect(notAgent).toBe("rello-team-realtor-prospects");
