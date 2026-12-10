@@ -76,6 +76,8 @@ const SPEC_SURFACE_KEYS = [
   // HI-69g (a0 round 2, v0.18.0): a loan officer's partner requests (an agent's request + the joint-advertising
   // consent). Loan-officer grants only.
   "rello-partner-requests",
+  // Platform KA 3184 (v0.20.0): the dashboard's Neighborhood Intel card and its data route only.
+  "rello-dashboard-neighborhood-intel",
 ];
 
 // §4 L-13, the grant table, row by row (as amended by the KA ruling of 2026-11-28, HA-1r).

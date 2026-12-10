@@ -101,7 +101,7 @@ Added for Home Insight (spec `RELLO-HOME-INSIGHT/_SPEC-FEATURE.md`, unit HI-01).
 
 | Export | Kind | Use when |
 |---|---|---|
-| `RELLO_SURFACE_SLUGS` / `RelloSurfaceSlug` / `isRelloSurfaceSlug` | frozen list (24), type, guard | The key each hub surface carries. `rello-full` is the key of every surface not named, including later ones. Internal identifiers: never shown to customers. **v0.18.0 (HI-69g):** appends `rello-settings-mlo-partners` (Settings › MLO Partners, agents) and `rello-partner-requests` (a loan officer's partner requests and joint-advertising consent). |
+| `RELLO_SURFACE_SLUGS` / `RelloSurfaceSlug` / `isRelloSurfaceSlug` | frozen list (25), type, guard | The key each hub surface carries. `rello-full` is the key of every surface not named, including later ones. Internal identifiers: never shown to customers. **v0.18.0 (HI-69g):** appends `rello-settings-mlo-partners` (Settings › MLO Partners, agents) and `rello-partner-requests` (a loan officer's partner requests and joint-advertising consent). **v0.20.0 (Platform KA 3184):** appends `rello-dashboard-neighborhood-intel` (the dashboard's Neighborhood Intel card and its data route, so a plan can include that one card). |
 | `HH_SURFACE_SLUGS` | frozen list (`hh-lead-buying`) | Harvest Home lead buying, decided by Rello's plan access. |
 | `SURFACE_SLUGS` / `SurfaceSlug` / `isSurfaceSlug` | derived list, type, guard | Every key `isSurfaceOpen` answers for. |
 | `HOME_INSIGHT_PLAN_GRANTS` | frozen list (18) | The Home Insight plan's grants, the one copy. Never contains `rello-full`. **v0.18.0 (HI-69g):** appends `rello-partner-requests` (loan officers only). |

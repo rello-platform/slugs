@@ -317,7 +317,8 @@ export const GROWTH_HOUSE_TENANT_ID = "tenant_rello_growth";
  *
  * These are internal identifiers. Never render one as customer text.
  *
- * Added v0.15.0.
+ * Added v0.15.0. v0.18.0 appended `rello-settings-mlo-partners` and `rello-partner-requests`; v0.20.0 appends
+ * `rello-dashboard-neighborhood-intel`.
  */
 export const RELLO_SURFACE_SLUGS = Object.freeze([
     "rello-full",
@@ -349,6 +350,10 @@ export const RELLO_SURFACE_SLUGS = Object.freeze([
     // joint-advertising consent. Granted only on the loan officer's Home Insight plan (HOME_INSIGHT_PLAN_GRANTS), never
     // on the agent's.
     "rello-partner-requests",
+    // Added v0.20.0 (Platform KA 3184): the dashboard's Neighborhood Intel card and its data route
+    // (/api/proxy/property-engine/neighborhood-intel), and nothing else, so a plan can include this one card. Kelly
+    // agreed 2026-12-10 that the Free plan includes it. A FULL plan opens it like every key.
+    "rello-dashboard-neighborhood-intel",
 ]);
 /**
  * Harvest Home surface keys decided by Rello's plan access.
