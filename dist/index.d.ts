@@ -193,9 +193,10 @@ export type SystemTenantId = typeof PLATFORM_TENANT_ID | typeof GROWTH_HOUSE_TEN
  *
  * These are internal identifiers. Never render one as customer text.
  *
- * Added v0.15.0.
+ * Added v0.15.0. v0.18.0 appended `rello-settings-mlo-partners` and `rello-partner-requests`; v0.20.0 appends
+ * `rello-dashboard-neighborhood-intel`.
  */
-export declare const RELLO_SURFACE_SLUGS: readonly ["rello-full", "rello-dashboard", "rello-today", "rello-today-tasks", "rello-leads-all", "rello-leads-home-insight", "rello-team-realtor-prospects", "rello-team-performance", "rello-apps-the-oven", "rello-calendar", "rello-settings", "rello-team-settings-lead-intelligence", "rello-team-settings-team", "rello-team-settings-brand", "rello-team-settings-billing", "rello-team-settings-audit-log", "rello-team-settings-custom-domain", "rello-quick-action-create-lead", "rello-quick-action-all-leads", "rello-quick-action-realtor-partners", "rello-quick-action-past-clients", "rello-quick-action-send-homeowner-hub", "rello-settings-mlo-partners", "rello-partner-requests"];
+export declare const RELLO_SURFACE_SLUGS: readonly ["rello-full", "rello-dashboard", "rello-today", "rello-today-tasks", "rello-leads-all", "rello-leads-home-insight", "rello-team-realtor-prospects", "rello-team-performance", "rello-apps-the-oven", "rello-calendar", "rello-settings", "rello-team-settings-lead-intelligence", "rello-team-settings-team", "rello-team-settings-brand", "rello-team-settings-billing", "rello-team-settings-audit-log", "rello-team-settings-custom-domain", "rello-quick-action-create-lead", "rello-quick-action-all-leads", "rello-quick-action-realtor-partners", "rello-quick-action-past-clients", "rello-quick-action-send-homeowner-hub", "rello-settings-mlo-partners", "rello-partner-requests", "rello-dashboard-neighborhood-intel"];
 export type RelloSurfaceSlug = (typeof RELLO_SURFACE_SLUGS)[number];
 /**
  * Harvest Home surface keys decided by Rello's plan access.
@@ -209,7 +210,7 @@ export type RelloSurfaceSlug = (typeof RELLO_SURFACE_SLUGS)[number];
 export declare const HH_SURFACE_SLUGS: readonly ["hh-lead-buying"];
 export type HhSurfaceSlug = (typeof HH_SURFACE_SLUGS)[number];
 /** Every surface key `isSurfaceOpen` answers for. Derived; do not hand-maintain. */
-export declare const SURFACE_SLUGS: readonly ["rello-full", "rello-dashboard", "rello-today", "rello-today-tasks", "rello-leads-all", "rello-leads-home-insight", "rello-team-realtor-prospects", "rello-team-performance", "rello-apps-the-oven", "rello-calendar", "rello-settings", "rello-team-settings-lead-intelligence", "rello-team-settings-team", "rello-team-settings-brand", "rello-team-settings-billing", "rello-team-settings-audit-log", "rello-team-settings-custom-domain", "rello-quick-action-create-lead", "rello-quick-action-all-leads", "rello-quick-action-realtor-partners", "rello-quick-action-past-clients", "rello-quick-action-send-homeowner-hub", "rello-settings-mlo-partners", "rello-partner-requests", "hh-lead-buying"];
+export declare const SURFACE_SLUGS: readonly ["rello-full", "rello-dashboard", "rello-today", "rello-today-tasks", "rello-leads-all", "rello-leads-home-insight", "rello-team-realtor-prospects", "rello-team-performance", "rello-apps-the-oven", "rello-calendar", "rello-settings", "rello-team-settings-lead-intelligence", "rello-team-settings-team", "rello-team-settings-brand", "rello-team-settings-billing", "rello-team-settings-audit-log", "rello-team-settings-custom-domain", "rello-quick-action-create-lead", "rello-quick-action-all-leads", "rello-quick-action-realtor-partners", "rello-quick-action-past-clients", "rello-quick-action-send-homeowner-hub", "rello-settings-mlo-partners", "rello-partner-requests", "rello-dashboard-neighborhood-intel", "hh-lead-buying"];
 export type SurfaceSlug = RelloSurfaceSlug | HhSurfaceSlug;
 /** True only for an exact Rello surface key (no trimming, no case folding). */
 export declare function isRelloSurfaceSlug(value: unknown): value is RelloSurfaceSlug;
@@ -326,7 +327,7 @@ export declare function isSurfaceOpen(access: SurfaceAccess | null | undefined, 
  * (PathfinderPro `FEATURE_SLUGS[3]` / `[4]`, Rello tests destructuring
  * `[RATES, FULL, CYR]`). Append new slugs; never insert before them.
  */
-export declare const FEATURE_SLUGS: readonly ["pfp-rates", "pfp-full", "check-your-rate", "refi-radar", "pfp-signature", "rello-full", "rello-dashboard", "rello-today", "rello-today-tasks", "rello-leads-all", "rello-leads-home-insight", "rello-team-realtor-prospects", "rello-team-performance", "rello-apps-the-oven", "rello-calendar", "rello-settings", "rello-team-settings-lead-intelligence", "rello-team-settings-team", "rello-team-settings-brand", "rello-team-settings-billing", "rello-team-settings-audit-log", "rello-team-settings-custom-domain", "rello-quick-action-create-lead", "rello-quick-action-all-leads", "rello-quick-action-realtor-partners", "rello-quick-action-past-clients", "rello-quick-action-send-homeowner-hub", "rello-settings-mlo-partners", "rello-partner-requests", "hh-lead-buying"];
+export declare const FEATURE_SLUGS: readonly ["pfp-rates", "pfp-full", "check-your-rate", "refi-radar", "pfp-signature", "rello-full", "rello-dashboard", "rello-today", "rello-today-tasks", "rello-leads-all", "rello-leads-home-insight", "rello-team-realtor-prospects", "rello-team-performance", "rello-apps-the-oven", "rello-calendar", "rello-settings", "rello-team-settings-lead-intelligence", "rello-team-settings-team", "rello-team-settings-brand", "rello-team-settings-billing", "rello-team-settings-audit-log", "rello-team-settings-custom-domain", "rello-quick-action-create-lead", "rello-quick-action-all-leads", "rello-quick-action-realtor-partners", "rello-quick-action-past-clients", "rello-quick-action-send-homeowner-hub", "rello-settings-mlo-partners", "rello-partner-requests", "rello-dashboard-neighborhood-intel", "hh-lead-buying"];
 export type FeatureSlug = (typeof FEATURE_SLUGS)[number];
 /** True only for an exact canonical feature slug (no trimming, no case folding, no aliases). */
 export declare function isFeatureSlug(value: unknown): value is FeatureSlug;
